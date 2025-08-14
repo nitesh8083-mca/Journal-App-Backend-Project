@@ -5,6 +5,8 @@ import { LoginRequest } from '../../../model/login-request';
 import { Router } from '@angular/router';
 import { CommonModule } from '@angular/common';
 
+declare const bootstrap: any;
+
 @Component({
   selector: 'app-form',
   standalone: true,
@@ -25,6 +27,7 @@ export class FormComponent {
   router = inject(Router);
   request: LoginRequest = new LoginRequest();
   submitted = false;
+  forgotInput = '';
 
   getFormControl(controlName: string) {
     return this.userForm.get(controlName);
@@ -66,6 +69,25 @@ export class FormComponent {
     (error) => {
       alert("❌ No user credentials are inputed!");
     }
+  );
+}
+
+openForgot() {
+  const modalEl = document.getElementById('forgotModal');
+  if (modalEl) {
+    const modal = new bootstrap.Modal(modalEl);
+    modal.show();
+  }
+}
+
+submitForgot() {
+  if (!this.forgotInput) {
+    alert('Please enter email or username');
+    return;
+  }
+  this.integration.requestPasswordReset(this.forgotInput).subscribe(
+    () => alert('If the account exists, a reset link has been sent.'),
+    () => alert('If the account exists, a reset link has been sent.')
   );
 }
 

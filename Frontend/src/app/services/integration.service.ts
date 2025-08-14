@@ -95,4 +95,13 @@ export class IntegrationService {
       return this.http.delete<void>(API_URL+`admin/user/${id}`);
     }
 
+    // Forgot password
+    requestPasswordReset(emailOrUsername: string): Observable<void> {
+      return this.http.post<void>(API_URL+`public/password/forgot`, { emailOrUsername });
+    }
+
+    resetPassword(token: string, newPassword: string): Observable<void> {
+      return this.http.post<void>(API_URL+`public/password/reset`, { token, newPassword });
+    }
+
 }
