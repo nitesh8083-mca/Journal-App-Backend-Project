@@ -13,19 +13,12 @@ import { JournalEntry } from '../../model/journal-entry';
 export class JournalsComponent {
 
   journals: JournalEntry[] = [];
-    // newEntry: JournalEntry = {
-    //   id: 0, title: '', content: '', date: '',
-    //   Sentiment: ''
-    // };
   
-    constructor(private journalService: IntegrationService) {}
+  constructor(private journalService: IntegrationService) {}
   
-    ngOnInit(): void {
-      // this.journalService.getAllEntries().subscribe(data => {
-      //   this.journalEntries = data;
-      // });
-      this.loadJournals();
-    }
+  ngOnInit(): void {
+    this.loadJournals();
+  }
 
   // Fetch journals from the backend
   loadJournals(): void {
@@ -39,10 +32,9 @@ export class JournalsComponent {
   }
 
   // Delete a journal (optional)
-  deleteJournal(id: number): void {
+  deleteJournal(id: string): void {
     if (confirm('Are you sure you want to delete this journal?')) {
-      // Call your backend API to delete the journal
-      console.log('Journal deleted:', id);
+      this.journalService.deleteEntry(id).subscribe(() => this.loadJournals());
     }
   }
 

@@ -5,6 +5,8 @@ import { LoginRequest } from '../../../model/login-request';
 import { Router } from '@angular/router';
 import { CommonModule } from '@angular/common';
 
+declare const bootstrap: any;
+
 @Component({
   selector: 'app-form',
   standalone: true,
@@ -25,6 +27,7 @@ export class FormComponent {
   router = inject(Router);
   request: LoginRequest = new LoginRequest();
   submitted = false;
+  forgotInput = '';
 
   getFormControl(controlName: string) {
     return this.userForm.get(controlName);
@@ -47,7 +50,18 @@ export class FormComponent {
         alert("✅ User login successful!" + res.token);
         const jwtToken=res.token;
         localStorage.setItem('jwt', jwtToken);
-        this.router.navigateByUrl('dashboard')
+        // Fetch current user and store roles/info
+        this.integration.getCurrentUser().subscribe(user => {
+          if (user) {
+            localStorage.setItem('currentUser', JSON.stringify(user));
+            if (user.roles) {
+              localStorage.setItem('roles', JSON.stringify(user.roles));
+            }
+          }
+          this.router.navigateByUrl('dashboard')
+        }, _ => {
+          this.router.navigateByUrl('dashboard')
+        });
       } else {
         alert("❌ User credentials are incorrect!");
       }
@@ -58,12 +72,31 @@ export class FormComponent {
   );
 }
 
+openForgot() {
+  const modalEl = document.getElementById('forgotModal');
+  if (modalEl) {
+    const modal = new bootstrap.Modal(modalEl);
+    modal.show();
+  }
+}
+
+submitForgot() {
+  if (!this.forgotInput) {
+    alert('Please enter email or username');
+    return;
+  }
+  this.integration.requestPasswordReset(this.forgotInput).subscribe(
+    () => alert('If the account exists, a reset link has been sent.'),
+    () => alert('If the account exists, a reset link has been sent.')
+  );
+}
+
 navigateToRegister() {
   this.router.navigate(['/register']); // Redirects to Registration Page
 }
 
 navigateToAdminLogin() {
-  this.router.navigate(['/admin-login']); // Redirects to Admin Login Page
+  this.router.navigate(['/admin']); // Redirects to Admin Page
 }
 
 }

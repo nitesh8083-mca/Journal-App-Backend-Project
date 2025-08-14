@@ -16,6 +16,7 @@ import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
+import java.util.Optional;
 import java.util.logging.Logger;
 
 @RestController
@@ -58,11 +59,24 @@ public class UserController {
         return null;
     }
 
+    @GetMapping("/me")
+    public ResponseEntity<?> getCurrentUser(){
+        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+        String userName = authentication.getName();
+        User user = userService.findByName(userName);
+        return new ResponseEntity<>(user, HttpStatus.OK);
+    }
+
     @DeleteMapping("/id/{id}")
     public ResponseEntity<?> deleteUserById(@PathVariable String id){
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
-        userRepository.deleteByUserName(authentication.getName());
-        return new ResponseEntity<>("success",HttpStatus.OK);
+        // allow user to delete self or admin to delete via admin controller; here only self-delete
+        User current = userService.findByName(authentication.getName());
+        if (current != null && id.equals(current.getId())){
+            userService.deleteById(id);
+            return new ResponseEntity<>("success",HttpStatus.OK);
+        }
+        return new ResponseEntity<>(HttpStatus.FORBIDDEN);
     }
 
     @PutMapping

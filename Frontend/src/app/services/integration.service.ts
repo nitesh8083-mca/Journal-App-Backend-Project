@@ -19,18 +19,14 @@ export class IntegrationService {
     return this.http.post<LoginResponse>(API_URL+'public/login', request)
   }
 
-  // doLogin(credentials: { userName: string, password: string }): Observable<string> {
-  //   return this.http.post<string>(API_URL, credentials, { responseType: 'text' as 'json' });
-  // }
-
    // Get all journal entries
     getAllEntries(): Observable<JournalEntry[]> {
       return this.http.get<JournalEntry[]>(API_URL+'journal')
     }
   
     // Get a single journal entry by ID
-    getEntryById(id: number): Observable<JournalEntry> {
-      return this.http.get<JournalEntry>(`${API_URL+'id'}/${id}`);
+    getEntryById(id: string): Observable<JournalEntry> {
+      return this.http.get<JournalEntry>(`${API_URL}journal/id/${id}`);
     }
   
     // Create a new journal entry
@@ -40,20 +36,72 @@ export class IntegrationService {
   
     // Update an existing journal entry
     updateEntry(entry: JournalEntry): Observable<JournalEntry> {
-      return this.http.put<JournalEntry>(`${API_URL+'id'}/${entry.id}`, entry);
+      return this.http.put<JournalEntry>(`${API_URL}journal/id/${entry.id}`, entry);
     }
   
     // Delete a journal entry
-    deleteEntry(id: number): Observable<void> {
-      return this.http.delete<void>(`${API_URL+'id'}/${id}`);
+    deleteEntry(id: string): Observable<void> {
+      return this.http.delete<void>(`${API_URL}journal/id/${id}`);
     }
 
-    // Create a new journal entry
-    createUser(user: UserEntry): Observable<UserEntry[]> {
-      return this.http.post<UserEntry[]>(API_URL+'public/signup', user);
+    // Public signup
+    createUser(user: UserEntry): Observable<UserEntry> {
+      return this.http.post<UserEntry>(API_URL+'public/signup', user);
     }
 
-    getUser(user: UserEntry): Observable<UserEntry[]>{
-      return this.http.get<UserEntry[]>(API_URL);
+    // Current logged-in user profile
+    getCurrentUser(): Observable<UserEntry> {
+      return this.http.get<UserEntry>(API_URL+'users/me');
     }
+
+    // Admin APIs
+    getAllUsers(): Observable<UserEntry[]> {
+      return this.http.get<UserEntry[]>(API_URL+'admin/all-users');
+    }
+
+    createNormalUser(user: UserEntry): Observable<UserEntry> {
+      return this.http.post<UserEntry>(API_URL+'admin/create-user', user);
+    }
+
+    createAdminUser(user: UserEntry): Observable<UserEntry> {
+      return this.http.post<UserEntry>(API_URL+'admin/create-admin-user', user);
+    }
+
+    getUserById(id: string): Observable<UserEntry> {
+      return this.http.get<UserEntry>(API_URL+`admin/user/${id}`);
+    }
+
+    getUserByName(name: string): Observable<UserEntry> {
+      return this.http.get<UserEntry>(API_URL+`admin/user/by-name/${name}`);
+    }
+
+    searchUsersByUsername(q: string): Observable<UserEntry[]> {
+      return this.http.get<UserEntry[]>(API_URL+`admin/search/by-username?q=${encodeURIComponent(q)}`);
+    }
+
+    searchUsersByEmail(q: string): Observable<UserEntry[]> {
+      return this.http.get<UserEntry[]>(API_URL+`admin/search/by-email?q=${encodeURIComponent(q)}`);
+    }
+
+    updateUser(id: string, user: Partial<UserEntry>): Observable<UserEntry> {
+      return this.http.put<UserEntry>(API_URL+`admin/user/${id}`, user);
+    }
+
+    updateUserRoles(id: string, roles: string[]): Observable<UserEntry> {
+      return this.http.put<UserEntry>(API_URL+`admin/user/${id}/roles`, roles);
+    }
+
+    deleteUser(id: string): Observable<void> {
+      return this.http.delete<void>(API_URL+`admin/user/${id}`);
+    }
+
+    // Forgot password
+    requestPasswordReset(emailOrUsername: string): Observable<void> {
+      return this.http.post<void>(API_URL+`public/password/forgot`, { emailOrUsername });
+    }
+
+    resetPassword(token: string, newPassword: string): Observable<void> {
+      return this.http.post<void>(API_URL+`public/password/reset`, { token, newPassword });
+    }
+
 }
