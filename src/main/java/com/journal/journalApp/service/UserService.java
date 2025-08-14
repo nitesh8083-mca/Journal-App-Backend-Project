@@ -3,6 +3,7 @@ package com.journal.journalApp.service;
 import com.journal.journalApp.entity.User;
 
 import java.util.List;
+import java.util.Optional;
 
 public interface UserService {
 
@@ -14,5 +15,11 @@ public interface UserService {
 
     public User findByName(String userName);
 
+    public Optional<User> findById(String id);
+
     public void deleteById(String id);
+
+    public List<User> searchByUserName(String q);
+
+    public List<User> searchByEmail(String q);
 }

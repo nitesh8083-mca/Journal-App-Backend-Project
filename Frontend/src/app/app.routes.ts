@@ -9,6 +9,8 @@ import { authGuard } from './guards/auth.guard';
 import { RegisterComponent } from './components/register/register.component';
 import { CreateEntryComponent } from './components/dashboard/create-entry/create-entry.component';
 import { EditEntryComponent } from './components/dashboard/edit-entry/edit-entry.component';
+import { adminGuard } from './guards/admin.guard';
+import { AdminComponent } from './components/admin/admin.component';
 
 export const routes: Routes = [
     { path: '', component: HomeComponent },
@@ -23,7 +25,8 @@ export const routes: Routes = [
         { path: 'dashboard/edit', component: EditEntryComponent },
         { path: '', redirectTo: 'my-journal', pathMatch: 'full' },
       ], canActivate: [authGuard] },
-   
+    
+    { path: 'admin', component: AdminComponent, canActivate: [adminGuard] },
 
     { path: 'dashboard', component: DashboardComponent, 
     },

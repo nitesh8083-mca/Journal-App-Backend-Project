@@ -17,10 +17,10 @@ declare var bootstrap: any;
 })
 export class HomeComponent implements OnInit {
   
-  journalEntries: any[] = [];
+  journalEntries: JournalEntry[] = [];
   newEntry: JournalEntry = {
-    id: 0, title: '', content: '', date: '',
-    Sentiment: ''
+    id: '', title: '', content: '', date: '',
+    sentiment: ''
   };
 
   @ViewChild('journalModal', { static: false }) modalElement!: ElementRef;
@@ -29,10 +29,6 @@ export class HomeComponent implements OnInit {
   constructor(private journalService: IntegrationService) {}
 
   ngOnInit(): void {
-    // this.journalService.getAllEntries().subscribe(data => {
-    //   this.journalEntries = data;
-    // });
-
     this.loadRecentEntries();
 
     // Ensure modal exists in the DOM before initializing Bootstrap Modal
@@ -53,21 +49,13 @@ export class HomeComponent implements OnInit {
     });
   }
 
-  
-
-  // loadRecentEntries(): void {
-  //   this.journalService.getAllEntries().subscribe(entries => {
-  //     this.journalEntries = entries;  
-  //   });
-  // }
-
   addEntry(): void {
     if (this.newEntry.title && this.newEntry.content) {
       this.newEntry.date = new Date().toISOString().split('T')[0]; // Set current date
       this.journalService.createEntry(this.newEntry).subscribe(entry => {
         console.log(entry);
         this.journalEntries.unshift(entry); // Add new entry to the top
-        this.newEntry = { id: 0, title: '', content: '', date: '', Sentiment: '' }; // Reset form
+        this.newEntry = { id: '', title: '', content: '', date: '', sentiment: '' }; // Reset form
       });
     }
   }

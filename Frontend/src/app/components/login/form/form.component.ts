@@ -47,7 +47,18 @@ export class FormComponent {
         alert("✅ User login successful!" + res.token);
         const jwtToken=res.token;
         localStorage.setItem('jwt', jwtToken);
-        this.router.navigateByUrl('dashboard')
+        // Fetch current user and store roles/info
+        this.integration.getCurrentUser().subscribe(user => {
+          if (user) {
+            localStorage.setItem('currentUser', JSON.stringify(user));
+            if (user.roles) {
+              localStorage.setItem('roles', JSON.stringify(user.roles));
+            }
+          }
+          this.router.navigateByUrl('dashboard')
+        }, _ => {
+          this.router.navigateByUrl('dashboard')
+        });
       } else {
         alert("❌ User credentials are incorrect!");
       }
@@ -63,7 +74,7 @@ navigateToRegister() {
 }
 
 navigateToAdminLogin() {
-  this.router.navigate(['/admin-login']); // Redirects to Admin Login Page
+  this.router.navigate(['/admin']); // Redirects to Admin Page
 }
 
 }

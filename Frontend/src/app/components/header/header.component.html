@@ -27,8 +27,8 @@
                 <li class="nav-item mx-2">
                     <a class="nav-link" routerLink="/dashboard">Dashboard</a> <!-- Link to Dashboard -->
                 </li>
-                <li class="nav-item mx-2">
-                    <a class="nav-link" routerLink="/journal">Journals</a>
+                <li class="nav-item mx-2" *ngIf="isAdmin()">
+                    <a class="nav-link" routerLink="/admin">Admin</a>
                 </li>
                 <li class="nav-item mx-1">
                     <button class="nav-link-btn btn btn-link" *ngIf="!isLoggedIn()" routerLink="/login">Login</button>

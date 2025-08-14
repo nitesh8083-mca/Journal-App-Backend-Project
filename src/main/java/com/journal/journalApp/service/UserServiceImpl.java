@@ -9,6 +9,7 @@ import org.springframework.stereotype.Service;
 
 import java.util.Arrays;
 import java.util.List;
+import java.util.Optional;
 
 @Service
 public class UserServiceImpl implements UserService{
@@ -48,7 +49,22 @@ public class UserServiceImpl implements UserService{
     }
 
     @Override
+    public Optional<User> findById(String id) {
+        return this.userRepository.findById(id);
+    }
+
+    @Override
     public void deleteById(String id) {
         userRepository.deleteById(id);
+    }
+
+    @Override
+    public List<User> searchByUserName(String q) {
+        return userRepository.findByUserNameContainingIgnoreCase(q);
+    }
+
+    @Override
+    public List<User> searchByEmail(String q) {
+        return userRepository.findByEmailContainingIgnoreCase(q);
     }
 }
